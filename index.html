@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>DOTE Diploma CGPA Calculator</title>
+<style>
+*{box-sizing:border-box;font-family:Segoe UI,sans-serif}
+body{margin:0;background:#f4f6fb;padding:15px}
+.container{max-width:1100px;margin:auto;background:#fff;padding:20px;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+h1{text-align:center}
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:20px}
+select,button,input{padding:10px;border:1px solid #ccc;border-radius:8px}
+.semester{border:1px solid #ddd;border-radius:12px;padding:15px;margin-bottom:15px}
+.subject-row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;margin-bottom:10px}
+.remove{background:#e74c3c;color:#fff;border:none}
+.addBtn,.calc{background:#2563eb;color:#fff;border:none}
+.result{font-size:22px;font-weight:bold;text-align:center;margin-top:20px}
+@media(max-width:768px){
+.subject-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>DOTE Diploma CGPA Calculator</h1>
+
+<div class="controls">
+<select id="studentType">
+<option value="regular">Regular (1-6 Sem)</option>
+<option value="lateral">Lateral Entry (3-6 Sem)</option>
+</select>
+<button onclick="buildSemesters()">Load Semesters</button>
+</div>
+
+<div id="semesters"></div>
+
+<div style="text-align:center">
+<button class="calc" onclick="calculateCGPA()">Calculate CGPA</button>
+</div>
+
+<div id="result" class="result"></div>
+</div>
+
+<script>
+const grades={O:10,"A+":9,A:8,"B+":7,B:6,C:5,RA:0};
+
+function createRow(){
+return `
+<div class="subject-row">
+<input type="text" placeholder="Subject Name">
+<input type="number" placeholder="Credit">
+<select>
+<option value="10">O</option>
+<option value="9">A+</option>
+<option value="8">A</option>
+<option value="7">B+</option>
+<option value="6">B</option>
+<option value="5">C</option>
+<option value="0">RA</option>
+</select>
+<button class="remove" onclick="this.parentElement.remove()">✖</button>
+</div>`;
+}
+
+function buildSemesters(){
+const type=document.getElementById("studentType").value;
+const sems=type==="regular"?[1,2,3,4,5,6]:[3,4,5,6];
+const container=document.getElementById("semesters");
+container.innerHTML="";
+
+sems.forEach(sem=>{
+const div=document.createElement("div");
+div.className="semester";
+div.innerHTML=`
+<h3>Semester ${sem}</h3>
+<div id="sem${sem}">
+${createRow()+createRow()+createRow()}
+</div>
+<button class="addBtn" onclick="document.getElementById('sem${sem}').insertAdjacentHTML('beforeend',createRow())">+ Add Subject</button>
+<p><strong>GPA:</strong> <span id="gpa${sem}">0.00</span></p>`;
+container.appendChild(div);
+});
+}
+
+function calculateCGPA(){
+let totalCredits=0,totalPoints=0;
+
+document.querySelectorAll(".semester").forEach(semCard=>{
+let semCredits=0,semPoints=0;
+
+semCard.querySelectorAll(".subject-row").forEach(row=>{
+const credit=parseFloat(row.children[1].value)||0;
+const grade=parseFloat(row.children[2].value)||0;
+
+semCredits+=credit;
+semPoints+=credit*grade;
+});
+
+const gpa=semCredits?semPoints/semCredits:0;
+semCard.querySelector("span").textContent=gpa.toFixed(2);
+
+totalCredits+=semCredits;
+totalPoints+=semPoints;
+});
+
+const cgpa=totalCredits?totalPoints/totalCredits:0;
+
+let cls="Fail";
+if(cgpa>=8.5) cls="First Class with Distinction";
+else if(cgpa>=6.75) cls="First Class";
+else if(cgpa>=5) cls="Second Class";
+
+document.getElementById("result").innerHTML=
+`CGPA: ${cgpa.toFixed(2)}<br>${cls}`;
+}
+
+buildSemesters();
+</script>
+</body>
+</html>
